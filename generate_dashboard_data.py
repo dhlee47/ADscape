@@ -1,4 +1,4 @@
-"""Generate docs/data/*.json for the static dashboards from adscape.db. See dashboard_spec.md."""
+"""Generate docs/data/*.json for the static dashboards from adscape.db. See spec/dashboard_spec.md."""
 
 import json
 from collections import defaultdict
@@ -53,7 +53,7 @@ def phase_label(raw):
 
 
 def build_landscape(conn):
-    """Per dashboard_changes_v1.md: landscape.html now needs a client-side
+    """Per spec/dashboard_changes_v1.md: landscape.html now needs a client-side
     status filter that cascades to every chart/table on the page, plus
     hover breakdowns by intervention name and by mechanism bucket. None of
     that is achievable from pre-aggregated GROUP BY rows (the v1 shape) once
@@ -61,7 +61,7 @@ def build_landscape(conn):
     row per trial instead, and every chart is now computed client-side in
     landscape.html from that array. This is a deliberate data-export change
     despite the spec's "no new SQL queries... unless noted otherwise" line;
-    see ASSUMPTIONS.md for why it was unavoidable.
+    see spec/ASSUMPTIONS.md for why it was unavoidable.
     """
     total_trials = conn.execute("SELECT COUNT(*) AS c FROM trials").fetchone()["c"]
 
@@ -108,7 +108,7 @@ def build_landscape(conn):
                 "interventions": interventions_by_trial.get(t["nct_id"], []),
                 "lead_sponsor": lead_sponsor_by_trial.get(t["nct_id"]),
                 # null until the stop-reason classification pass runs (blocked on
-                # taxonomy_discovery_prompt.md as of this export - see ASSUMPTIONS.md)
+                # spec/taxonomy_discovery_prompt.md as of this export - see spec/ASSUMPTIONS.md)
                 "stop_reason_category": t["stop_reason_category"],
             }
         )
@@ -117,7 +117,7 @@ def build_landscape(conn):
     # "Endpoint outcomes by category" needs this joined against trials.bucket_id
     # client-side. endpoint_category will be null and outcomes_met will have no
     # rows with a non-null `met` until their respective classification/assessment
-    # passes run - exported now anyway per outcomes_schema_and_dashboard.md's own
+    # passes run - exported now anyway per spec/outcomes_schema_and_dashboard.md's own
     # instruction to build the chart ahead of the data existing.
     outcomes_export = [
         {"nct_id": r["nct_id"], "endpoint_category": r["endpoint_category"], "met": r["met"]}

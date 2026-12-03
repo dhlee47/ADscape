@@ -4,7 +4,7 @@ verbose scale-description text and full timepoint history trimmed down to
 just the decision-relevant row(s) + the reported analysis. Pure data
 reduction (string/dict trimming), not classification - no LLM/API call here.
 This exists only to make the per-trial reasoning pass (done directly in the
-Claude Code session per endpoint_backfill_no_api.md) fit in context at scale;
+Claude Code session per spec/endpoint_backfill_no_api.md) fit in context at scale;
 it does not change any judgment, just what's included in the prompt-facing
 JSON.
 

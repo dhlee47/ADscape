@@ -1,5 +1,5 @@
 """ADscape target-classification CLI: assign a druggable target (gene/protein
-symbol) to each distinct intervention name. See classify_prompt.md's "Target
+symbol) to each distinct intervention name. See spec/classify_prompt.md's "Target
 classification prompt" section - keyed on unique name (not per-trial row),
 cached, with the intervention's most-common mechanism bucket passed in as
 disambiguating context. Populates interventions.target.

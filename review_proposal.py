@@ -1,5 +1,5 @@
 """ADscape proposal review CLI: accept or reject curator_agent.py's pending
-taxonomy proposals. See curator_agent_prompt.md - proposals are never
+taxonomy proposals. See spec/curator_agent_prompt.md - proposals are never
 auto-applied; this is the human-reviewed merge step.
 
 accept:

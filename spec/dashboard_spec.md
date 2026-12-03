@@ -103,7 +103,7 @@ Will be empty until you've actually run the manual spot-check process from
 
 ## Repo & publishing instructions for Claude Code
 
-Repo: `dhlee47/ADscape` (private) - Claude Code should already have this
+Repo: `dhlee47/ADscape` - Claude Code should already have this
 checked out locally with push access, since it's currently working on the
 backfill against this repo.
 
@@ -113,8 +113,8 @@ backfill against this repo.
    committing backfill work directly to `main`, keep doing the same here for
    consistency - branching/PR review is worth introducing later, not
    necessary to change mid-task for a solo project.
-3. **One manual step outside Claude Code's control:** GitHub Pages needs to
-   be enabled once, by you, in the repo's Settings -> Pages -> set source to
+3. **One manual step outside Claude Code's control (since done):** GitHub Pages needs
+   to be enabled once, by you, in the repo's Settings -> Pages -> set source to
    "Deploy from a branch," branch `main`, folder `/docs`. This is a one-time
    repo-settings toggle, not something achievable via a plain `git push` -
    flag this back to yourself as a to-do rather than expecting Claude Code

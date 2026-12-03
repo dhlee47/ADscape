@@ -1,10 +1,10 @@
-"""ADscape endpoint-category classification CLI. See classify_prompt.md's
-"Endpoint category prompt" (updated post taxonomy_discovery_prompt.md - see
+"""ADscape endpoint-category classification CLI. See spec/classify_prompt.md's
+"Endpoint category prompt" (updated post spec/taxonomy_discovery_prompt.md - see
 taxonomy_discovery_response.json for the review that added
 pharmacokinetics/neuropsychiatric_behavioral/quality_of_life_wellbeing/
 physical_function_motor). Populates outcomes.endpoint_category.
 
-Cached by exact (measure, description) pair, not per-row - classify_prompt.md
+Cached by exact (measure, description) pair, not per-row - spec/classify_prompt.md
 notes this has a lower hit rate than the target/modality prompts (endpoints
 are far more varied), but still worth it for verbatim-repeated measures.
 """

@@ -1,8 +1,8 @@
 """ADscape taxonomy discovery pass: check whether the endpoint_category and
-stop_reason_category taxonomies (fixed lists already in classify_prompt.md)
+stop_reason_category taxonomies (fixed lists already in spec/classify_prompt.md)
 actually cover this project's real data, before committing thousands of
 per-item classification calls to them. One-time, not part of ongoing
-ingestion - see taxonomy_discovery_prompt.md. Report only: never writes to
+ingestion - see spec/taxonomy_discovery_prompt.md. Report only: never writes to
 the db or edits any taxonomy file - proposals are for human review.
 """
 
@@ -182,8 +182,8 @@ All distinct why_stopped text ({len(stop_reasons)} entries, full set - not sampl
 
     print(
         "\nThis is a report only - nothing written to the db or any taxonomy file. "
-        "Per taxonomy_discovery_prompt.md: review each proposal by hand (accept/reject/merge) "
-        "before updating schema.sql + classify_prompt.md and running the per-item classification."
+        "Per spec/taxonomy_discovery_prompt.md: review each proposal by hand (accept/reject/merge) "
+        "before updating schema.sql + spec/classify_prompt.md and running the per-item classification."
     )
 
 

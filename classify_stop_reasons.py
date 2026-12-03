@@ -1,11 +1,11 @@
-"""ADscape stop-reason classification CLI. See classify_prompt.md's "Stop
-reason category prompt" (updated post taxonomy_discovery_prompt.md - see
+"""ADscape stop-reason classification CLI. See spec/classify_prompt.md's "Stop
+reason category prompt" (updated post spec/taxonomy_discovery_prompt.md - see
 taxonomy_discovery_response.json for the review that added
 investigator_departure/operational_logistical). Populates
 trials.stop_reason_category.
 
 Trials with why_stopped IS NULL get 'not_applicable' directly (no LLM call
-needed - matches classify_prompt.md's own note). Classification is cached by
+needed - matches spec/classify_prompt.md's own note). Classification is cached by
 exact why_stopped text (328 distinct texts among 366 stopped trials), not
 per-trial, since the same explanation string recurs across trials.
 """

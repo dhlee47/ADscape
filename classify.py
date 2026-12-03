@@ -1,5 +1,5 @@
 """ADscape classification CLI: assign unclassified trials to a mechanism bucket
-(Haiku). See classify_prompt.md for the spec this implements (mechanism-bucket
+(Haiku). See spec/classify_prompt.md for the spec this implements (mechanism-bucket
 task only - the modality-classification task in that file is a separate,
 not-yet-built step keyed on intervention name rather than trial).
 """
@@ -31,7 +31,7 @@ COMMIT_EVERY = 1
 MAX_RETRIES = 5
 LOW_CONFIDENCE_THRESHOLD = 0.4
 
-# Copied verbatim from classify_prompt.md's "System prompt" block (mechanism-
+# Copied verbatim from spec/classify_prompt.md's "System prompt" block (mechanism-
 # bucket task) - keep in sync if that file changes.
 SYSTEM_PROMPT = """You are a classification component in an Alzheimer's disease research monitoring pipeline. Your only job is to assign one incoming item (a paper, preprint, or clinical trial record) to the single best-fitting mechanism bucket from a fixed taxonomy, or flag it as unclassified.
 
@@ -57,7 +57,7 @@ Output ONLY valid JSON, no other text, matching this schema:
 
 
 def load_taxonomy_for_prompt(conn):
-    """Per classify_prompt.md's implementation notes: id, description, and
+    """Per spec/classify_prompt.md's implementation notes: id, description, and
     representative_agents only - the other fields are for ingestion
     filtering, not classification, and just add token cost here."""
     rows = conn.execute(
@@ -76,7 +76,7 @@ def load_taxonomy_for_prompt(conn):
 
 def build_summary(conn, trial):
     """Trials aren't ingested with a free-text abstract (descriptionModule
-    was never mapped in api_source.md), so synthesize a summary from the
+    was never mapped in spec/api_source.md), so synthesize a summary from the
     structured fields that actually drive mechanism - interventions,
     conditions, and primary outcomes."""
     nct_id = trial["nct_id"]

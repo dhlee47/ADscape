@@ -2,7 +2,7 @@
 (resultsSection.outcomeMeasuresModule) for the scoped trial subset and match
 each posted measure back to its registered `outcomes` row. Pure data
 retrieval against the public CT.gov API - NOT the Anthropic API, no LLM call
-here. See endpoint_backfill_no_api.md: the actual met/significance judgment
+here. See spec/endpoint_backfill_no_api.md: the actual met/significance judgment
 is made by direct reasoning in the Claude Code session itself, not a script -
 this just prepares the source text for that.
 

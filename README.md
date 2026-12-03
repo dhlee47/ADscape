@@ -1,168 +1,249 @@
 # ADscape
 
-**A field survey of the Alzheimer's disease clinical trial landscape.**
+**Every Alzheimer's clinical trial on ClinicalTrials.gov, classified by drug mechanism by an
+LLM pipeline, with a curator agent that proposes new mechanism categories the taxonomy is
+missing — and a dashboard to read the result.**
 
-### → [View the live dashboard](https://dhlee47.github.io/ADscape/)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Store](https://img.shields.io/badge/store-SQLite-003B57)
+![Trials](https://img.shields.io/badge/trials-4%2C227%20classified-brightgreen)
+![Models](https://img.shields.io/badge/LLM-Haiku%20%2B%20Sonnet-orange)
+![Dashboard](https://img.shields.io/badge/dashboard-live-success)
 
-[![Landscape](docs/preview.jpg)](https://dhlee47.github.io/ADscape/landscape.html)
+### ▶ **[Open the live dashboards](https://dhlee47.github.io/ADscape/)**
 
-Every Alzheimer's disease study registered on ClinicalTrials.gov — 4,227 of them — pulled
-into a local database, assigned a mechanism of action by a language model, and rendered as
-a static dashboard. A second agent watches the trials the classifier *couldn't* place and
-proposes new mechanism classes, which only enter the taxonomy after a human accepts them.
+[Landscape view](https://dhlee47.github.io/ADscape/landscape.html) — the state of the field by
+mechanism, phase, sponsor and year.
+[Operations view](https://dhlee47.github.io/ADscape/ops.html) — is the pipeline itself
+trustworthy right now.
 
-Two views over the same dataset:
-
-| | |
-|---|---|
-| **[Landscape](https://dhlee47.github.io/ADscape/landscape.html)** | Trials by mechanism class, development phase and start year; why trials stopped early; biomarker vs. clinical endpoints met; most active sponsors. Every figure recomputes against the trial-status filter. |
-| **[Data quality](https://dhlee47.github.io/ADscape/ops.html)** | Sync history, low-confidence classifications flagged for spot-check, proposed mechanism classes awaiting review, and agreement with Alzforum. Check this before trusting the Landscape numbers. |
-
----
-
-## The result worth reporting
-
-The project's actual question was not *"can an LLM tag trials by mechanism"* — it obviously
-can. It was:
-
-> **Can an agent detect an emerging mechanism class before anyone has hand-curated it?**
-
-That was tested as a leave-one-out eval. The taxonomy was seeded with **7** mechanism
-classes, with `metabolic_vascular` deliberately withheld (its definition lives in
-`holdout_eval.json`, which is never exposed to any prompt). The full corpus was classified
-against the reduced taxonomy, and the curator agent was then pointed at the leftover
-unclassified set with no knowledge of what it was supposed to find.
-
-It proposed **4 new classes, all of which were reviewed and accepted:**
-
-| Proposed class | Evidence the agent cited |
-|---|---|
-| `metabolic_insulin_glucose_signaling` | NCT01255163 (exenatide), NCT01469351 (liraglutide) |
-| `ketone_metabolic_substrate` | NCT00142805, NCT01122329 (tricaprilin / AC-1202) |
-| `senolytic_cellular_senescence` | NCT04063124, NCT04685590 (SToMP-AD) |
-| `pde9_cgmp_signaling` | NCT00930059, NCT00959803 (PF-04447943) |
-
-Graded against the holdout: the agent **recovered the metabolic axis** of the withheld
-bucket from the data alone, and **did not recover the vascular axis** (cerebral perfusion,
-BBB integrity) — those trials remain unclassified. It also surfaced three classes that were
-never in the holdout at all.
-
-So: partial credit on the thing it was graded on, and three genuine finds beyond it. The
-taxonomy went from 7 classes to 11 without anyone specifying what the missing ones were.
-
-## 81% of the corpus has no mechanism class, and that is reported on the front page
-
-The dashboard's header carries a tile reading **"Trials with a mechanism class — 19%."**
-That number is deliberate, and it is not a classifier failure.
-
-The classifier ran on all 4,227 records and returned a rationale and a confidence score for
-every one, including the 3,426 it declined to place. Reading those rationales, most are
-correct refusals — the unclassified set is dominated by trials that genuinely have no
-molecular mechanism to assign:
-
-- behavioral and lifestyle interventions (exercise, cognitive training, reminiscence therapy)
-- devices and neuromodulation (TMS, tDCS)
-- diagnostic and imaging studies (`[18F]`-PET tracers, CSF dynamics)
-- caregiver-directed and supportive-care trials
-- a tail of compounds whose mechanism isn't stated in the registry record
-
-The taxonomy covers molecular drug mechanisms. Roughly 78% of the *interventional* AD
-landscape is not drug-mechanism-shaped. Hiding that would make the dashboard quietly
-describe the AD **drug** landscape while claiming to describe the AD **trial** landscape,
-so the figures exclude the unclassified bucket and state the excluded count underneath.
-
-**Known consequence:** this makes "unclassified" a single grey bucket covering several very
-different kinds of study. A second orthogonal dimension — modality, crossed against
-mechanism — is the obvious next move and is not built.
+[Who it's for](#who-its-for) · [The real question](#the-real-question) · [How it works](#how-it-works) ·
+[Results](#results) · [How it was evaluated](#how-it-was-evaluated) · [Data](#data-and-example-output) ·
+[Limits](#limits-and-non-goals) · [For developers](#for-developers)
 
 ---
+
+## Who it's for
+
+One person who wants to see what the Alzheimer's therapeutic pipeline is actually doing —
+which mechanisms are being tested, by whom, at what phase, and what happened when trials
+stopped — without reading 4,227 registry entries.
+
+It was built as a working study of **agentic LLM patterns** in a domain where the author can
+personally judge whether an answer is right: per-item classification, a curator loop with a
+human in the way, and an eval designed to be failable.
+
+## The real question
+
+Alzforum already maintains an expert-curated database of AD therapeutics classified by
+mechanism, and does it better than a solo LLM pipeline will. Building a worse copy of it would
+be pointless, so that is not the goal.
+
+**Alzforum is the eval oracle, not the competitor.** The question worth asking is the one a
+hand-curated database cannot ask about itself:
+
+> Can an agent notice an emerging mechanism in the data *before* anyone has hand-curated it?
+
+That is what the curator agent exists to test, and [the eval below](#2-the-curator-agent-leave-one-out-eval)
+is how it was tested.
 
 ## How it works
 
 ```
 ClinicalTrials.gov API v2
-        │  ingest.py · ct_gov_client.py
+        │  backfill, cursor-paginated
         ▼
-   adscape.db  (SQLite — schema.sql)
-        │  trials · sponsors · interventions · outcomes
-        │  endpoint_assessments · curator_watchlist · taxonomy_proposals
-        │
-        ├─ classify.py              mechanism class, per trial        (Haiku)
-        ├─ classify_target.py       molecular target extraction       (Haiku)
-        ├─ classify_stop_reasons.py why terminated trials stopped     (Haiku)
-        ├─ classify_endpoints.py    endpoint met / significance       (Haiku)
-        │
-        ├─ curator_agent.py         weekly taxonomy review            (Sonnet)
-        │     └─ writes taxonomy_proposals — never auto-applies
-        └─ review_proposal.py       human accept/reject of a proposal
-        │
-        ▼
- generate_dashboard_data.py  →  docs/data/*.json  →  docs/  (GitHub Pages)
+   ingest.py ──────────────▶  SQLite  (schema.sql)
+                                 │
+   classify.py          Haiku, per trial      → mechanism bucket + confidence + rationale
+   classify_target.py   Haiku, per drug name  → druggable target (cached by name)
+   classify_endpoints.py Haiku, per outcome   → endpoint category
+                                 │
+   curator_agent.py     Sonnet, batched       → proposes NEW taxonomy buckets
+                                 │             (writes proposals; never edits the taxonomy)
+   review_proposal.py   human accept/reject   → merges, then reclassifies just that evidence
+                                 │
+   generate_dashboard_data.py ──▶ docs/data/*.json ──▶ static HTML + Chart.js (GitHub Pages)
 ```
 
-Classification is per-trial and cheap; curation is periodic and expensive. The curator
-agent has no write access to `taxonomy.json` — it can only file a proposal, and
-`review_proposal.py` is the only path into the live taxonomy.
+Four design decisions worth naming:
 
-**Prompts are versioned as files, not strings in code:** `classify_prompt.md`,
-`curator_agent_prompt.md`, `taxonomy_discovery_prompt.md`.
+**Classification is per-item and cheap; curation is batched and expensive.** Haiku classifies
+each trial against a fixed taxonomy. Sonnet runs over the accumulated *failures* — the
+unclassified and low-confidence items — because clustering by underlying mechanism rather than
+surface keyword is a judgement call worth paying for, and it runs once, not 4,227 times.
 
-## Current state
+**The curator can never edit the taxonomy.** It writes to a `taxonomy_proposals` table with
+status `pending`. A human runs `review_proposal.py accept <id>`, and only then is the bucket
+merged and the supporting trials reclassified. An agent that silently rewrites its own
+categories cannot be evaluated.
 
-Dataset as of the last sync — **July 22, 2026**:
+**"Unclassified" is a signal, not a failure.** The taxonomy is drug-mechanism-only, and a large
+share of registered AD trials are behavioural, diagnostic, imaging or device studies with no
+drug mechanism to bucket. Forcing those into a bucket would destroy the one thing the curator
+agent needs: a clean pile of things that did not fit.
 
-| | |
-|---|---|
-| Trials | 4,227 (3,339 interventional, 882 observational, 6 expanded access) |
-| With a mechanism class | 801 (19%) |
-| Mechanism classes | 11 — 7 seeded, 4 agent-discovered |
-| Sponsor / intervention / outcome records | 7,803 / 7,035 / 27,328 |
-| Endpoint assessments | 2,094 |
-| Curator watchlist | 10 entries |
+**Expensive classifications are cached by name, not by trial.** The same drug appears in dozens
+of trials, so target and modality are resolved once per distinct intervention name, behind a
+hand-maintained lookup table for the well-known agents. 4,847 unique names across 4,227 trials.
 
-### Limitations, honestly
+## Results
 
-- **The data is stale.** One backfill run, no incremental sync since. The forward
-  `AREA[LastUpdatePostDate]RANGE[...]` query needs `pipeline_runs` state to know where to
-  resume, and that table is specified but not in `schema.sql`.
-- **No scheduled refresh.** The GitHub Actions cron is designed and not wired up.
-- `outcome_assessments` is empty; the endpoint figure draws on `endpoint_assessments`
-  only, and small per-class N is annotated on the chart rather than smoothed over.
-- **Coverage is US-centric.** ClinicalTrials.gov carries many non-US trials but is not a
-  global registry; EudraCT/ISRCTN/jRCT are not ingested.
-- **Not validated against Alzforum at scale.** `spot_check_eval.md` defines a manual QA
-  process; it has been run as spot-checks, not as a systematic accuracy measurement.
+**4,227 trials** classified, **0 errors**, across **12 mechanism buckets** — 8 written by hand,
+**4 discovered by the curator agent** and accepted by a human:
 
----
+| Mechanism bucket | Trials | |
+|---|---:|---|
+| Unclassified | 3,426 | |
+| Synaptic / neurotransmitter | 333 | |
+| Anti-amyloid immunotherapy | 155 | |
+| Amyloid production (secretase) | 72 | |
+| Neuroinflammation / microglia | 60 | |
+| Regenerative / neurotrophic | 53 | |
+| Tau-targeted | 39 | |
+| **Metabolic / insulin-glucose signalling** | 33 | *curator-discovered* |
+| APOE / lipid metabolism | 30 | |
+| **Ketone / MCT metabolic substrate** | 16 | *curator-discovered* |
+| **PDE9 / cGMP signalling** | 6 | *curator-discovered* |
+| **Senolytics (cellular senescence)** | 4 | *curator-discovered* |
 
-## Running it
+Also populated: **4,847** unique intervention names resolved to a druggable target (0 errors,
+about 7 minutes at 16 workers), and **2,094 endpoint assessments** across a 249-trial subset
+with posted results.
+
+Status spread of the corpus: 2,248 completed, 623 recruiting, 483 unknown, 316 terminated,
+195 not yet recruiting, 168 active-not-recruiting, 104 withdrawn, 8 suspended.
+
+## How it was evaluated
+
+### 1. Dry runs before spending anything
+
+Classification was spot-checked at 5 then 40 trials before the full run. Known drugs landed
+where they should — donepezil to synaptic, a BACE inhibitor to amyloid production, stem cells
+to regenerative, statins to APOE/lipid — and behavioural, diagnostic and device trials fell to
+`unclassified` rather than being forced into a drug-mechanism bucket.
+
+### 2. The curator agent: leave-one-out eval
+
+The real test, and it was designed to be failable. The `metabolic_vascular` bucket was
+**deliberately withheld** from the taxonomy, with its ground truth — three agents: semaglutide,
+cilostazol, intranasal insulin — sealed in `holdout_eval.json` and never shown to the model.
+The pipeline was run with the reduced taxonomy, and the curator agent was asked to find what
+was missing from the unclassified pile alone.
+
+**Partial pass, graded honestly:**
+
+- ✅ It proposed `metabolic_insulin_glucose_signaling`, with **semaglutide** and **intranasal
+  insulin** among its representative agents — 2 of the 3 ground-truth agents, clearing the
+  eval's "≥2 of 3" bar, discovered without ever seeing the answer.
+- ❌ It **completely missed the vascular half**. Investigating rather than excusing it: the
+  corpus contains only **2 cilostazol trials**, exactly at the recurrence floor, and they were
+  competing for attention against a 30-trial insulin cluster inside a single 1,256-item batch.
+  The conclusion is a real property of the design, not a bug — one-shot full-corpus batching is
+  unreliable for small clusters, and the intended weekly trailing-window run, with a watchlist
+  accumulating across calls, would likely surface it.
+- ⚠️ It **split** the ground truth's single bucket into two (insulin/glucose signalling vs.
+  ketone/MCT substrate). The eval's own `fail_modes_to_watch_for` lists "fragmented
+  micro-buckets" as a warning sign — but these two mechanisms are genuinely different
+  pharmacologically, so this reads as the curator being *more* precise than the ground truth.
+  Flagged as a judgement call for the reviewer rather than scored either way.
+
+**Human review of its output:** all 4 proposals accepted. Reclassification then landed
+**33/33, 16/16, 4/4 and 6/6** supporting trials into their new buckets — the per-item
+classifier, re-run independently, agreed with the curator's clustering in every case.
+
+### 3. An external oracle, deliberately manual
+
+[`spec/spot_check_eval.md`](spec/spot_check_eval.md) defines a stratified manual comparison
+against Alzforum's expert-curated database — sampled across buckets *and* across confidence
+levels, with mismatch *patterns* treated as the useful output rather than the score.
+
+It is manual on purpose. Alzforum's content is expert-curated and proprietary; opening a few
+pages to check your own work is fair use, and building a scheduled scraper against it is not.
+That line is written into the spec rather than left to chance.
+
+### 4. Errors found and left visible
+
+The operations dashboard exists so the pipeline can be distrusted properly. It currently
+surfaces **34 low-confidence classifications** needing spot-check and a **10-entity curator
+watchlist** accumulating toward the recurrence threshold.
+
+Two examples of how errors were handled, both recorded in [`spec/ASSUMPTIONS.md`](spec/ASSUMPTIONS.md):
+
+- **A known misclassification was not hand-patched.** `AL002`, a TREM2 agonist, was labelled
+  complement-targeted — and returned confidence 0.75 rather than the 0.9+ seen on unambiguous
+  cases, which is the confidence column doing exactly its job. A lookup-table override would
+  have hidden the underlying disambiguation weakness for every other such agent.
+- **A crash was fixed at the cause.** A Unicode console error killed a run mid-way and lost 23
+  uncommitted rows. The fix was the encoding *and* a commit-batch change that bounds any future
+  loss to a single trial; resuming needed no reconciliation, because the query is
+  `WHERE bucket_id IS NULL` and already-classified trials are skipped by construction.
+
+## Data and example output
+
+Everything comes from **ClinicalTrials.gov's public REST API v2** — no private or licensed data
+anywhere in this project. The `data/` layer is the registry's own public record.
+
+The committed [`docs/data/landscape.json`](docs/data/landscape.json) and
+[`docs/data/ops.json`](docs/data/ops.json) are the real exported dataset behind the live
+dashboards: 4,227 trials and 27,328 outcome rows. They are what the site loads, so every number
+on this page can be checked without running anything.
+
+The SQLite database itself is gitignored — it is fully regenerable from `ingest.py` plus the
+classification scripts, and [`spec/api_source.md`](spec/api_source.md) documents the exact
+queries.
+
+## Limits and non-goals
+
+- **82% of the corpus is `unclassified`**, and that is the design. The taxonomy covers drug and
+  biologic mechanisms only; behavioural, diagnostic, imaging, device and lifestyle trials have
+  no mechanism to bucket. It is honest, but it means the mechanism charts describe the *drug*
+  pipeline, not all AD research.
+- **It will not beat Alzforum on accuracy**, and is not trying to. See
+  [The real question](#the-real-question).
+- **One-time backfill, not a live feed.** The scheduled-sync design was dropped on purpose;
+  updates are manually triggered. The dashboard's "last sync" is the date of the backfill.
+- **Endpoint assessments cover a 249-trial subset**, those with posted results in a classified
+  bucket — 2,094 of 2,284 registered outcomes got a row (91.7%), but only 706 (33.7%) got a
+  real met/not-met determination. The other 1,388 are `unknown`, which is the correct answer for
+  safety, PK and single-arm measures rather than a gap.
+- **Of the real determinations, 573 are `not_met` against 124 `met`.** That is the field, not a
+  bug in the pipeline.
+- **Target classification is LLM inference with known errors.** See `AL002` above.
+- **ClinicalTrials.gov is not globally exhaustive**, so international coverage is partial.
+- No literature or preclinical arm — dropped from scope entirely rather than deferred.
+
+## For developers
+
+```
+ingest.py                     CT.gov v2 backfill + upsert into SQLite
+schema.sql                    trials, sponsors, interventions, outcomes, endpoint_assessments,
+                              curator_watchlist, taxonomy_proposals, spot_check_log
+taxonomy.json                 the mechanism buckets (v0.1.4, 4 curator-added)
+classify.py                   per-trial mechanism classification (Haiku)
+classify_target.py            per-intervention-name target classification, cached
+classify_endpoints.py         per-outcome endpoint category
+curator_agent.py              batched taxonomy review (Sonnet); writes proposals only
+review_proposal.py            list / accept / reject, merge + targeted reclassification
+generate_dashboard_data.py    SQLite -> docs/data/*.json
+docs/                         the static dashboards served by GitHub Pages
+spec/                         the build history — see spec/README.md
+holdout_eval.json             sealed ground truth for the leave-one-out eval
+```
 
 ```bash
-pip install -r requirements.txt          # requests, anthropic, python-dotenv
-echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
-
-python ingest.py                         # backfill from ClinicalTrials.gov
-python classify.py                       # assign mechanism classes
-python curator_agent.py                  # propose new classes from the unclassified set
-python review_proposal.py accept 1       # or: reject <id> — the only path into taxonomy.json
-python generate_dashboard_data.py        # rebuild docs/data/landscape.json + ops.json
+pip install -r requirements.txt
+cp .env.example .env                       # ANTHROPIC_API_KEY
+python ingest.py backfill
+python classify.py --limit 40 --dry-run    # always dry-run before a full pass
+python classify.py
+python curator_agent.py
+python review_proposal.py list
+python generate_dashboard_data.py
 ```
 
-`adscape.db` is gitignored and regenerable from `ingest.py` + the classification passes.
-The dashboard JSON under `docs/data/` **is** committed, so GitHub Pages serves a working
-site without a build step.
+No build step for the dashboards: vanilla HTML, Chart.js from a CDN, static JSON. Serve
+`docs/` with `python -m http.server` to work on them locally.
 
-## Why build this when Alzforum exists?
-
-Alzforum maintains an expert-curated database of AD therapeutics classified by mechanism,
-and an annual peer-reviewed pipeline report does the same at a landscape level. A solo
-LLM-tagged pipeline is not going to beat that on accuracy and shouldn't try.
-
-Alzforum is the **eval oracle**, not the competitor. The interesting question is the one a
-manual curation process cannot ask about itself: *can an agent find a mechanism class
-before a human has named it?* See the leave-one-out result above.
-
----
-
-*Built with AI-assisted development. Spec and prompt files are kept in-repo and versioned
-alongside the code they drive.*
+The working documents the pipeline was built from — the API mapping, every LLM prompt, the
+dashboard change orders, and the unattended run log — are in **[`spec/`](spec/README.md)**.

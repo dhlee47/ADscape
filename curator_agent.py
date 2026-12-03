@@ -1,5 +1,5 @@
 """ADscape curator agent CLI: cluster unclassified/low-confidence trials and
-propose taxonomy changes for human review. See curator_agent_prompt.md for the
+propose taxonomy changes for human review. See spec/curator_agent_prompt.md for the
 spec this implements (production-run template; never auto-applies proposals).
 """
 
@@ -21,7 +21,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-MODEL = "claude-sonnet-5"  # curator_agent_prompt.md: "Run this on Sonnet, not Haiku"
+MODEL = "claude-sonnet-5"  # spec/curator_agent_prompt.md: "Run this on Sonnet, not Haiku"
 MAX_TOKENS = 32000  # generous headroom - adaptive thinking + high effort over ~1,250 items
 LOW_CONFIDENCE_MIN = 0.4
 LOW_CONFIDENCE_MAX = 0.7

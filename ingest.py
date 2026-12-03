@@ -1,4 +1,4 @@
-"""ADscape ingestion CLI: verify | backfill | sync. See api_source.md for the spec."""
+"""ADscape ingestion CLI: verify | backfill | sync. See spec/api_source.md for the spec."""
 
 import json
 import sys
@@ -10,7 +10,7 @@ EXPECTED_BACKFILL_MIN = 3000
 EXPECTED_BACKFILL_MAX = 4000
 
 # schema.sql column -> dotted path under protocolSection (verified against a
-# live response + /studies/metadata on 2026-07-22, see api_source.md)
+# live response + /studies/metadata on 2026-07-22, see spec/api_source.md)
 FIELD_PATHS = {
     "nct_id": "identificationModule.nctId",
     "brief_title": "identificationModule.briefTitle",
@@ -40,7 +40,7 @@ def _dig(d, dotted_path):
 
 
 def cmd_verify():
-    """Make one live call and confirm api_source.md's field-mapping paths resolve."""
+    """Make one live call and confirm spec/api_source.md's field-mapping paths resolve."""
     payload = fetch_page(page_size=1)
     study = payload["studies"][0]
     ps = study["protocolSection"]

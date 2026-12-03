@@ -1,4 +1,4 @@
-"""ClinicalTrials.gov API v2 client. See api_source.md for the query/field-mapping spec."""
+"""ClinicalTrials.gov API v2 client. See spec/api_source.md for the query/field-mapping spec."""
 
 import time
 

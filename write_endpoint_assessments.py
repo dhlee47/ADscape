@@ -1,7 +1,7 @@
 """Batch-write endpoint_assessments rows from a JSON file of assessments I
 (Claude) produced by directly reading staging/endpoint_source/*.json and
-reasoning through classify_prompt.md's endpoint met/significance rubric
-myself - see endpoint_backfill_no_api.md. Not a classification script; this
+reasoning through spec/classify_prompt.md's endpoint met/significance rubric
+myself - see spec/endpoint_backfill_no_api.md. Not a classification script; this
 just persists judgments already made in the conversation.
 
 Input JSON shape: a list of objects with outcome_id, met,

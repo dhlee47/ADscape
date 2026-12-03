@@ -105,7 +105,7 @@ const BUCKET_CATALOG = [
 // history for the removed UNCLASSIFIED_PENDING sentinel if reviving one).
 
 // Fixed order for trials.stop_reason_category, excluding 'not_applicable'
-// (never charted - outcomes_schema_and_dashboard.md: it's the vast majority
+// (never charted - spec/outcomes_schema_and_dashboard.md: it's the vast majority
 // of trials and would swamp the signal). A separate categorical dimension
 // from mechanism buckets (different chart, own validated 4-slot set - not
 // drawn from BUCKET_FAMILY's hues, no collision risk since they never appear
@@ -127,7 +127,7 @@ function colorForStopReason(id) {
 
 // Placebo/comparator arms swamp "which compound is this bucket actually
 // testing" breakdowns without being a compound at all - excluded from the
-// intervention-name hover breakdowns (dashboard_changes_v1.md #3 and #5),
+// intervention-name hover breakdowns (spec/dashboard_changes_v1.md #3 and #5),
 // not from the underlying trial data itself.
 const GENERIC_INTERVENTION_RE = /placebo|sham|usual care|standard of care|no intervention|waitlist|observation only|control group/i;
 function isGenericInterventionName(name) {
