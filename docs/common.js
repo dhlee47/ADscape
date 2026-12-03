@@ -213,6 +213,24 @@ function fmtDateShort(iso) {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+// Registry start dates come through as "YYYY-MM-DD" or, often enough, just "YYYY-MM" -- sponsors
+// are only required to give month precision for a planned start. Rendering them at month
+// precision keeps the column honest about that, and parsing the parts by hand avoids the usual
+// trap where new Date("2017-08-18") is read as UTC midnight and prints as the 17th west of
+// Greenwich.
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function fmtTrialDate(raw) {
+  if (!raw) return "—";
+  const m = /^(\d{4})(?:-(\d{2}))?/.exec(raw);
+  if (!m) return raw;
+  const year = m[1];
+  if (!m[2]) return year;
+  const month = MONTH_NAMES[parseInt(m[2], 10) - 1];
+  return month ? `${month} ${year}` : year;
+}
+
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {

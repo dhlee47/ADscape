@@ -60,7 +60,7 @@
   <section class="card">
     <span class="fig-label">Watchlist</span>
     <h2>Emerging targets and mechanisms</h2>
-    <p class="subtitle">Targets or mechanisms that keep appearing in unclassified trials but have not yet reached the threshold for a formal proposal.</p>
+    <p class="subtitle">Targets or mechanisms that keep appearing in unclassified trials but have not yet reached the threshold for a formal proposal. <strong>Trials</strong> counts the unclassified trials the curator saw; <strong>first</strong> and <strong>last trial</strong> span the start dates of every trial in the database naming that target or agent, so they show how long it has been in the clinic.</p>
     <div id="table-watchlist"></div>
   </section>
 
@@ -158,8 +158,8 @@
     [
       { key: "entity", label: "Target / mechanism" },
       { key: "item_count", label: "Trials", num: true },
-      { key: "first_seen_at", label: "First seen", mono: true, render: (r) => fmtDateShort(r.first_seen_at) },
-      { key: "last_seen_at", label: "Last seen", mono: true, render: (r) => fmtDateShort(r.last_seen_at) },
+      { key: "first_trial_start", label: "First trial", mono: true, render: (r) => fmtTrialDate(r.first_trial_start) },
+      { key: "last_trial_start", label: "Last trial", mono: true, render: (r) => fmtTrialDate(r.last_trial_start) },
       { key: "note", label: "Note", render: (r) => r.note || "—" },
     ],
     data.watchlist,

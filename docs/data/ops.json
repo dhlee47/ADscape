@@ -293,70 +293,100 @@
       "item_count": 10,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Numerous independent trials (probiotics, synbiotics, fecal transplant) recur but represent a loosely defined 'gut-brain axis' mechanism without a clear unifying molecular target; watching for convergence."
+      "note": "Numerous independent trials (probiotics, synbiotics, fecal transplant) recur but represent a loosely defined 'gut-brain axis' mechanism without a clear unifying molecular target; watching for convergence.",
+      "first_trial_start": "2017-09-04",
+      "last_trial_start": "2026-08-01",
+      "matched_trials": 36
     },
     {
       "entity": "oral microbial/infection hypothesis agents (COR388, valacyclovir, doxycycline+rifampin, LHP588, rifaximin)",
       "item_count": 7,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Diverse antimicrobial/antiviral agents recur under an infection-hypothesis theme, but mechanisms are heterogeneous (P. gingivalis, HSV, gut microbiota) \u2014 needs more consistent clustering before proposing."
+      "note": "Diverse antimicrobial/antiviral agents recur under an infection-hypothesis theme, but mechanisms are heterogeneous (P. gingivalis, HSV, gut microbiota) \u2014 needs more consistent clustering before proposing.",
+      "first_trial_start": "2007-02",
+      "last_trial_start": "2025-02-17",
+      "matched_trials": 14
     },
     {
       "entity": "5-HT6 receptor antagonists (SB-742457, intepirdine/RVT-101)",
       "item_count": 6,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Two distinct sponsors/agents recur across many trials; borderline overlap with existing synaptic_neurotransmitter bucket \u2014 watching to see if reviewers want it split out."
+      "note": "Two distinct sponsors/agents recur across many trials; borderline overlap with existing synaptic_neurotransmitter bucket \u2014 watching to see if reviewers want it split out.",
+      "first_trial_start": "2005-09",
+      "last_trial_start": "2022-11-01",
+      "matched_trials": 16
     },
     {
       "entity": "filamin-A modulator simufilam (PTI-125)",
       "item_count": 6,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Single-agent program (Cassava Sciences) across many trials; mechanism unique but no second agent to confirm class-level pattern."
+      "note": "Single-agent program (Cassava Sciences) across many trials; mechanism unique but no second agent to confirm class-level pattern.",
+      "first_trial_start": "2017-08-18",
+      "last_trial_start": "2022-11-07",
+      "matched_trials": 8
     },
     {
       "entity": "GSK3-beta inhibitors / lithium (tideglusib, NP031112, lithium carbonate)",
       "item_count": 5,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Recurring across multiple independent trials but mechanism (tau phosphorylation via GSK3) may already be covered under existing tau_targeted bucket's 'phosphorylation' term."
+      "note": "Recurring across multiple independent trials but mechanism (tau phosphorylation via GSK3) may already be covered under existing tau_targeted bucket's 'phosphorylation' term.",
+      "first_trial_start": "1996-03",
+      "last_trial_start": "2026-10-01",
+      "matched_trials": 10
     },
     {
       "entity": "sigma-1 receptor agonist ANAVEX2-73",
       "item_count": 4,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Single-agent program (Anavex) across multiple trials; no second distinct sigma-1 agonist observed yet."
+      "note": "Single-agent program (Anavex) across multiple trials; no second distinct sigma-1 agonist observed yet.",
+      "first_trial_start": "2014-12",
+      "last_trial_start": "2022-09-06",
+      "matched_trials": 5
     },
     {
       "entity": "azeliragon (RAGE antagonist, TTP488)",
       "item_count": 3,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Single-agent program (vTv Therapeutics) across multiple trials; no second distinct RAGE-targeting agent yet observed to confirm a mechanism-level cluster."
+      "note": "Single-agent program (vTv Therapeutics) across multiple trials; no second distinct RAGE-targeting agent yet observed to confirm a mechanism-level cluster.",
+      "first_trial_start": "2007-12",
+      "last_trial_start": "2019-06-27",
+      "matched_trials": 5
     },
     {
       "entity": "etanercept / TNF-alpha inhibitors",
       "item_count": 3,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Recurs across a few trials but may already be reasonably captured by existing neuroinflammation_microglia_complement bucket; watching for additional distinct TNF-targeted agents."
+      "note": "Recurs across a few trials but may already be reasonably captured by existing neuroinflammation_microglia_complement bucket; watching for additional distinct TNF-targeted agents.",
+      "first_trial_start": "2004-09",
+      "last_trial_start": "2025-04-15",
+      "matched_trials": 5
     },
     {
       "entity": "Src kinase inhibitor saracatinib/AZD0530",
       "item_count": 2,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "Only one agent across two trials; insufficient distinct-agent diversity to confirm a mechanism cluster yet."
+      "note": "Only one agent across two trials; insufficient distinct-agent diversity to confirm a mechanism cluster yet.",
+      "first_trial_start": "2013-07",
+      "last_trial_start": "2014-12",
+      "matched_trials": 2
     },
     {
       "entity": "senolytics beyond dasatinib+quercetin",
       "item_count": 0,
       "first_seen_at": "2026-07-23 04:55:17",
       "last_seen_at": "2026-07-23 04:55:17",
-      "note": "No second distinct senolytic agent observed yet; monitor for diversification within the proposed senolytic bucket."
+      "note": "No second distinct senolytic agent observed yet; monitor for diversification within the proposed senolytic bucket.",
+      "first_trial_start": "2020-02-14",
+      "last_trial_start": "2024-07",
+      "matched_trials": 5
     }
   ],
   "spot_check": {

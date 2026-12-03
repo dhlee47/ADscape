@@ -1,6 +1,7 @@
 """Generate docs/data/*.json for the static dashboards from adscape.db. See spec/dashboard_spec.md."""
 
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -50,6 +51,79 @@ def phase_label(raw):
         return "Not specified"
     parts = [PHASE_LABELS.get(p, p) for p in raw.split(",")]
     return "/".join(dict.fromkeys(parts))  # dedupe while preserving order, e.g. "PHASE2,PHASE2"
+
+
+# Words that appear in watchlist entity names but describe the *kind* of thing rather than
+# naming it. Searching trials for "inhibitor" or "receptor" would match most of the registry.
+_ENTITY_NOISE = {
+    "agent", "agents", "agonist", "agonists", "antagonist", "antagonists", "alpha", "and",
+    "beta", "beyond", "hypothesis", "inhibitor", "inhibitors", "intervention", "interventions",
+    "kinase", "modulator", "modulators", "oral", "other", "receptor", "the", "therapies",
+    "therapy",
+}
+
+
+def entity_search_terms(entity):
+    """Pull the searchable names out of a watchlist entity string.
+
+    The curator writes these as free text, e.g.
+    "5-HT6 receptor antagonists (SB-742457, intepirdine/RVT-101)". What identifies the trials is
+    the drug codes and specific names, not the category words, so split on the punctuation the
+    curator uses to list alternatives and drop the category words.
+    """
+    terms = set()
+    for part in re.split(r"[(),/+]|\s+", entity):
+        part = part.strip().strip("-.").strip()
+        if len(part) >= 3 and part.lower() not in _ENTITY_NOISE:
+            terms.add(part)
+    return sorted(terms, key=str.lower)
+
+
+def attach_watchlist_trial_span(conn, watchlist):
+    """Add the first and last trial start date behind each watchlist entity.
+
+    The table used to show first_seen_at/last_seen_at, which are when the curator agent happened
+    to run -- every row carried the same timestamp, which told a reader nothing. What is actually
+    interesting about an emerging mechanism is how long it has been in the clinic, so each entity
+    is matched back to the trials that mention it and the span of their start dates is reported.
+
+    Matching is on whole words only. Substring matching looked fine until 'RAGE' (the azeliragon
+    target) matched 'average' and 'coverage' and stretched that row's range by six years.
+    """
+    rows = conn.execute(
+        """
+        SELECT t.nct_id,
+               t.start_date,
+               COALESCE(t.brief_title, '') || ' ' ||
+               COALESCE(t.official_title, '') || ' ' ||
+               COALESCE(t.classification_rationale, '') || ' ' ||
+               COALESCE(GROUP_CONCAT(i.name, ' '), '') AS haystack
+        FROM trials t
+        LEFT JOIN interventions i ON i.nct_id = t.nct_id
+        GROUP BY t.nct_id
+        """
+    ).fetchall()
+
+    for entry in watchlist:
+        terms = entity_search_terms(entry["entity"])
+        entry["first_trial_start"] = None
+        entry["last_trial_start"] = None
+        entry["matched_trials"] = 0
+        if not terms:
+            continue
+        pattern = re.compile(
+            "|".join(r"\b" + re.escape(t) + r"\b" for t in terms), re.IGNORECASE
+        )
+        starts = []
+        for row in rows:
+            if pattern.search(row["haystack"]):
+                entry["matched_trials"] += 1
+                if row["start_date"]:
+                    starts.append(row["start_date"])
+        if starts:
+            # Registry start dates are 'YYYY-MM-DD' or 'YYYY-MM'; both sort correctly as text.
+            entry["first_trial_start"] = min(starts)
+            entry["last_trial_start"] = max(starts)
 
 
 def build_landscape(conn):
@@ -180,6 +254,7 @@ def build_ops(conn):
             "FROM curator_watchlist ORDER BY item_count DESC, last_seen_at DESC"
         ).fetchall()
     ]
+    attach_watchlist_trial_span(conn, watchlist)
 
     spot_check_log = [
         dict(r)
